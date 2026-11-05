@@ -43,9 +43,18 @@ become a built-in rule.
 Add it to the golden log if healthy boards print it too (then it is no longer
 new), or override the rule's id with your own rule.
 
-**A message is not listed as a known fault although it matches.** Known faults
-only look at new lines. If the golden log contains the same line, it is not a
-fault of this board. Check the golden log.
+**A message is not listed as a known fault although it matches.** Rules look at
+new lines unless they say otherwise. If the golden log contains the same line,
+it is not a fault of this board. Check the golden log.
+
+**A line is gone but no fault is listed.** A `missing` rule fires only if the
+board printed fewer matching lines than the golden log, and stays silent when a
+fault in its `unless` list was found. Lines no rule knows are only in the diff;
+add a rule with `match = "missing"` for them.
+
+**`boot-incomplete` although the board booted.** The last lines of the golden
+log are not in the DUT log. Usually the capture stopped too early: capture up
+to the same point as the golden log.
 
 **The wrong fault is listed for a line.** A line counts for the first rule that
 matches; your own rules come first. Make the own pattern more specific, or

@@ -5,19 +5,31 @@ message.
 
 ## How matching works
 
-- Only **new lines** are checked: lines of the board under test that are not
-  in the golden log. A message your healthy boards print as well is not a
-  fault of this board.
+- By default only **new lines** are checked: lines of the board under test
+  that are not in the golden log. A message your healthy boards print as well
+  is not a fault of this board.
+- Some faults print nothing, so some rules look at **lines that are gone**
+  (`match = "missing"`). They fire only if the board printed fewer matching
+  lines than the golden log: a link at a lower speed still matches, so it is
+  not a missing link.
+- If a more specific fault was found, the missing line gets no second
+  diagnosis (`unless`): `Unable to connect to phy` explains why the PHY driver
+  line is gone.
+- If the log **stops early**, the lines it never got to are reported once as
+  `boot-incomplete` (`match = "unreached"`), not as one fault per driver.
 - Patterns are Python regular expressions, matched case-insensitively
   anywhere in the line.
 - A line counts for the **first** rule that matches. Your own rules are
   checked before the built-in ones.
-- Each fault is listed once, with all its lines, in the order the faults first
-  show up in the log.
+- Each fault is listed once, with all its lines. Faults from new lines come
+  first, in log order, then the others. Reports say which log a line number
+  refers to: `dut line 50`, `golden line 11`.
 
 ![Known faults in the HTML report, dark mode](https://raw.githubusercontent.com/wiki/steitec/boot-log-diff/images/html-report-dark.png)
 
 ## Built-in faults
+
+New lines:
 
 | id | title | severity |
 |---|---|---|
@@ -44,6 +56,28 @@ message.
 | `memory-ecc` | Memory ECC errors | error |
 | `firmware-missing` | Firmware file not found | warning |
 | `rcu-stall` | CPU stall | error |
+| `sata-link` | SATA link problems | error |
+
+Lines that are gone:
+
+| id | title | severity |
+|---|---|---|
+| `mmc-card-missing` | eMMC/SD card no longer detected | error |
+| `sata-link-missing` | SATA drive no longer detected | error |
+| `nvme-missing` | NVMe drive no longer detected | error |
+| `eth-driver-missing` | Ethernet driver or PHY no longer reports | error |
+| `eth-link-missing` | Ethernet link no longer comes up | warning |
+| `usb-device-missing` | USB device no longer detected | error |
+| `pcie-link-missing` | PCIe link no longer reported | error |
+| `rtc-missing` | RTC no longer detected | error |
+| `spi-flash-missing` | SPI flash no longer detected | error |
+| `can-missing` | CAN interface no longer detected | error |
+
+Log stops early:
+
+| id | title | severity |
+|---|---|---|
+| `boot-incomplete` | Boot log stops early | error |
 
 The patterns and full diagnosis texts are in
 [`faults.toml`](https://github.com/steitec/boot-log-diff/blob/main/src/boot_log_diff/faults.toml);
@@ -92,9 +126,27 @@ What happened here:
 | `pattern` | yes | regular expression, case-insensitive; use TOML single quotes so backslashes stay as they are |
 | `diagnosis` | yes | what causes it and what to check; may span lines (`"""`), line breaks are joined |
 | `severity` | no | `error` (default) or `warning` |
+| `match` | no | which lines the pattern looks at: `new` (default), `missing` or `unreached` |
+| `unless` | no | only with `match = "missing"`: list of fault ids that already explain the line |
 
 Unknown fields, a missing field or a bad regex stop with exit status 2 and the
 name of the file and the rule.
+
+### A fault for a line that is gone
+
+```toml
+[[fault]]
+id = "fpga-driver-missing"
+title = "FPGA driver no longer loads"
+match = "missing"
+pattern = 'fpga_manager fpga\d+: .* registered'
+unless = ["fpga-config"]        # that fault already explains it
+diagnosis = "Compare the device tree and check that the FPGA module is in the image."
+```
+
+The golden log must contain the line, and the pattern should match it even when
+values change. Rules are checked in order, so a rule named in `unless` must come
+before the rule that names it.
 
 ### Good diagnoses
 

@@ -3,7 +3,7 @@
 ```console
 $ pip install boot-log-diff
 $ boot-log-diff --version
-boot-log-diff 0.2.0
+boot-log-diff 0.3.0
 ```
 
 Python 3.10 or newer. On Python 3.11+ there are no dependencies; on 3.10 the

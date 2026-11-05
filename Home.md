@@ -45,7 +45,7 @@ reference of all options. This wiki adds walkthroughs and background.
 | Input | any text capture of a serial console: minicom, picocom, PuTTY, grabserial, stdin |
 | Masks | kernel timestamps, dates, hex addresses, MAC/IP, UUIDs, durations, rates, temperatures, BogoMIPS — plus your own |
 | Facts | board model, U-Boot and kernel version, DRAM, kernel memory, CPU count — plus your own |
-| Known faults | 23 built-in patterns with diagnosis; your own in TOML |
+| Known faults | 35 built-in patterns with diagnosis, also for lines that are gone; your own in TOML |
 | Output | text, JSON, JUnit XML, HTML; exit status 0/1/2 |
 | Tested on | Linux, Windows, macOS; Python 3.10 and 3.13 |
 | License | MIT |
